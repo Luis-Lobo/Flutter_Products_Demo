@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_products_demo/src/features/authentication/data/authentication_repository.dart';
@@ -22,7 +21,6 @@ void main() {
   const String email = 'email';
   const String password = 'password';
   const String name = 'name';
-  final File image = File('lib/src/core/assets/images/marketing.jpg');
 
   group('Tests on Authentication Use Case', () {
     test('Test resisterUser method. It does not return anything', () async {
@@ -30,14 +28,12 @@ void main() {
         email: email,
         password: password,
         name: name,
-        image: image,
       )).thenAnswer((_) async => Future.value());
 
       final newUser = await useCase.registerUser(
         email: email,
         password: password,
         name: name,
-        image: image,
       );
 
       expect(() async => newUser, isA<void>());
@@ -46,7 +42,6 @@ void main() {
             email: email,
             password: password,
             name: name,
-            image: image,
           )).called(1); 
     });
 

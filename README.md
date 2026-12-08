@@ -10,7 +10,7 @@ Welcome to the Fake Shopping App! This application is designed to make it easy t
 
 - **Authentication**: Provides authentication through the project's own REST API, including login with email and password, logout, new user registration and automatic session renewal with refresh tokens.
 
-- **Product Listing**: Display a responsive, paginated product catalog, dynamically fetching items from a free APi.
+- **Product Listing**: Display a responsive, paginated product catalog, fetched from the Flutter API Products Demo backend.
 
 - **Product Search**: Integrates a real-time, keyword-based search functionality to help users quickly locate products.
 

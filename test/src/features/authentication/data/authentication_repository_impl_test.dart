@@ -1,105 +1,124 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_core_platform_interface/firebase_core_platform_interface.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_products_demo/src/core/services/application_http_client.dart';
+import 'package:flutter_products_demo/src/core/services/application_http_exception.dart';
+import 'package:flutter_products_demo/src/core/services/requests/auth/sign_in_request.dart';
+import 'package:flutter_products_demo/src/core/services/requests/auth/sign_up_request.dart';
+import 'package:flutter_products_demo/src/core/services/requests/users/user_request.dart';
+import 'package:flutter_products_demo/src/core/storage/auth_session.dart';
 import 'package:flutter_products_demo/src/features/authentication/data/authentication_repository_impl.dart';
+import 'package:flutter_products_demo/src/features/authentication/domain/model/user_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../fixtures/token_fixture.dart';
+import '../../../mocks/in_memory_storage.dart';
 import 'authentication_repository_impl_test.mocks.dart';
 
-@GenerateMocks([
-  FirebaseAuth, 
-  FirebaseFirestore,
-  UserCredential, 
-  User, 
-  DocumentSnapshot,
-  CollectionReference, 
-  DocumentReference,
-  ])
-  
+@GenerateMocks([], customMocks: [
+  MockSpec<ApplicationHttpClient>(as: #ApplicationHttpClientMock),
+])
 void main() {
-  setupFirebaseCoreMocks();
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await Firebase.initializeApp();
-  });
-  
+  late ApplicationHttpClientMock httpClient;
+  late InMemoryStorage storage;
+  late AuthenticationRepositoryImpl repository;
 
-  late MockFirebaseAuth mockFirebaseAuth;
-  late MockFirebaseFirestore mockFirebaseFirestore;
-  late MockUser mockUser;
-  late MockDocumentSnapshot<Map<String, dynamic>> mockDocumentSnapshot;
-  late MockCollectionReference<Map<String, dynamic>> mockCollectionReference;
-  late MockDocumentReference<Map<String, dynamic>> mockDocumentReference;
-  final repository = AuthenticationRepositoryImpl();
+  final accessToken = fakeJwt({'id': 7, 'name': 'Ana', 'email': 'ana@mail.com', 'role': 'manager'});
+  final tokens = {'accessToken': accessToken, 'refreshToken': 'refresh-1'};
 
   setUp(() {
-    mockFirebaseAuth = MockFirebaseAuth();
-    mockFirebaseFirestore = MockFirebaseFirestore();
-    mockUser = MockUser();
-    mockDocumentSnapshot = MockDocumentSnapshot<Map<String, dynamic>>();
-    mockCollectionReference = MockCollectionReference<Map<String, dynamic>>();
-    mockDocumentReference = MockDocumentReference<Map<String, dynamic>>();
+    httpClient = ApplicationHttpClientMock();
+    storage = InMemoryStorage();
+    repository = AuthenticationRepositoryImpl(httpClient: httpClient, storage: storage);
   });
 
-  group("getUser method", () {
-    test('Should return UserModel when fetch user datas', () async {
-   /*   when(mockFirebaseAuth.currentUser).thenReturn(mockUser);
-      when(mockUser.uid).thenReturn('mockUid');
+  group('login', () {
+    test('posts the credentials to /auth/signin and stores the tokens', () async {
+      when(httpClient.post(request: anyNamed('request'))).thenAnswer((_) async => tokens);
 
-      when(mockDocumentSnapshot.data()).thenReturn({
-        'name': 'name',
-        'email': 'johndoe@example.com',
-        'photoUrl': 'https://example.com/photo.jpg',
-      }); */
+      await repository.login(email: 'ana@mail.com', password: '123456');
 
-      when(mockFirebaseFirestore.collection(any)).thenReturn(mockCollectionReference);
-      when(mockCollectionReference.doc(any)).thenReturn(mockDocumentReference);
-      when(mockDocumentReference.get()).thenAnswer((_) async => mockDocumentSnapshot);
-      
-      final userModel = await repository.getUser();
-
-      expect(userModel, isNotNull);
-      expect(userModel!.name, 'John Doe');
-      expect(userModel.email, 'johndoe@example.com');
-      expect(userModel.photoUrl, 'https://example.com/photo.jpg');
+      final request = verify(httpClient.post(request: captureAnyNamed('request'))).captured.single;
+      expect(request, isA<SignInRequest>());
+      expect(request.path, '/auth/signin');
+      expect(request.body, {'email': 'ana@mail.com', 'password': '123456'});
+      expect(await storage.loadSession(), AuthSession(accessToken: accessToken, refreshToken: 'refresh-1'));
+      expect(await storage.loadSession(), isNotNull);
     });
-  });
 
-  group("Login method", () {
-    test('Should Login successfully', () async {
-      final userCredential = MockUserCredential();
+    test('stores nothing when the API rejects the credentials', () async {
+      when(httpClient.post(request: anyNamed('request')))
+          .thenThrow(const BusinessException(code: 400, message: 'Invalid username or password.'));
 
-      when(mockFirebaseAuth.signInWithEmailAndPassword(email: 'email', password: 'password')).thenAnswer((_) async => userCredential);
-
-      await mockFirebaseAuth.signInWithEmailAndPassword(
-        email: 'email',
-        password: 'password',
+      await expectLater(
+        repository.login(email: 'ana@mail.com', password: 'wrong'),
+        throwsA(isA<BusinessException>()),
       );
-
-      verify(mockFirebaseAuth.signInWithEmailAndPassword(email: 'email', password: 'password')).called(1);
+      expect(await storage.loadSession(), isNull);
     });
   });
 
-  group("Logout method", () {
-    test('Should Logout successfully', () async {
-      when(mockFirebaseAuth.signOut()).thenAnswer((_) async => Future.value);
+  group('registerUser', () {
+    test('signs up and then signs in with the same credentials', () async {
+      when(httpClient.post(request: argThat(isA<SignUpRequest>(), named: 'request')))
+          .thenAnswer((_) async => {'id': 7, 'name': 'Ana', 'email': 'ana@mail.com'});
+      when(httpClient.post(request: argThat(isA<SignInRequest>(), named: 'request')))
+          .thenAnswer((_) async => tokens);
 
-      await mockFirebaseAuth.signOut();
+      await repository.registerUser(name: 'Ana', email: 'ana@mail.com', password: '123456');
 
-      verify(mockFirebaseAuth.signOut()).called(1);
+      final requests = verify(httpClient.post(request: captureAnyNamed('request'))).captured;
+      expect(requests.map((r) => r.path), ['/auth/signup', '/auth/signin']);
+      expect(requests.first.body, {'name': 'Ana', 'email': 'ana@mail.com', 'password': '123456'});
+      expect(await storage.loadSession(), isNotNull);
     });
   });
 
-  group("Recover Password method", () {
-    test('Should reset password successfully', () async {
-      when(mockFirebaseAuth.sendPasswordResetEmail(email: "email")).thenAnswer((_) async => Future.value);
-
-      await mockFirebaseAuth.sendPasswordResetEmail(email: "email");
-
-      verify(mockFirebaseAuth.sendPasswordResetEmail(email: "email")).called(1);
+  group('getUser', () {
+    test('returns null without a session', () async {
+      expect(await repository.getUser(), isNull);
+      verifyZeroInteractions(httpClient);
     });
+
+    test('loads /user/:id with the id from the token and keeps its role', () async {
+      await storage.saveSession(AuthSession.fromApi(tokens));
+      when(httpClient.get(request: anyNamed('request'))).thenAnswer((_) async => {
+            'id': 7,
+            'name': 'Ana',
+            'email': 'ana@mail.com',
+            'created_at': '2026-01-01T00:00:00.000Z',
+            'updated_at': '2026-01-01T00:00:00.000Z',
+          });
+
+      final user = await repository.getUser();
+
+      final request = verify(httpClient.get(request: captureAnyNamed('request'))).captured.single;
+      expect(request, isA<UserRequest>());
+      expect(request.path, '/user/7');
+      expect(user, const UserModel(id: 7, name: 'Ana', email: 'ana@mail.com', role: 'manager'));
+    });
+  });
+
+  testWidgets('logout clears the session and goes back to the login route', (tester) async {
+    await storage.saveSession(AuthSession.fromApi(tokens));
+    final router = GoRouter(
+      initialLocation: '/productsPage',
+      routes: [
+        GoRoute(path: '/', builder: (_, __) => const Text('login')),
+        GoRoute(path: '/productsPage', builder: (_, __) => const Text('products')),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    await tester.runAsync(() => repository.logout(tester.element(find.text('products'))));
+    await tester.pumpAndSettle();
+
+    expect(await storage.loadSession(), isNull);
+    expect(find.text('login'), findsOneWidget);
+  });
+
+  test('recoverPassword is not supported by the API', () {
+    expect(repository.recoverPassword(email: 'ana@mail.com'), throwsUnsupportedError);
   });
 }

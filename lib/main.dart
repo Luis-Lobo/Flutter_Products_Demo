@@ -1,5 +1,3 @@
-  import 'package:firebase_core/firebase_core.dart';
-  import 'package:flutter/foundation.dart';
   import 'package:flutter/material.dart';
   import 'package:flutter_bloc/flutter_bloc.dart';
   import 'package:flutter_products_demo/src/core/config/app_config_cubit.dart';
@@ -16,26 +14,22 @@ import 'package:flutter_products_demo/src/core/config/app_config_state.dart';
   import 'package:flutter_products_demo/src/features/products/presentations/user_interfaces/products_pages_ui.dart';
   import 'package:go_router/go_router.dart';
 
-  void main() async {
+  void main() {
     WidgetsFlutterBinding.ensureInitialized();
-
-    if (kIsWeb) {
-      await Firebase.initializeApp(
-          options: const FirebaseOptions(
-              apiKey: "AIzaSyCs46ML_i-f2HXHHL0e_IJ85ChlI-IQ73g",
-              authDomain: "fake-shopping-app-99d76.firebaseapp.com",
-              projectId: "fake-shopping-app-99d76",
-              storageBucket: "fake-shopping-app-99d76.appspot.com",
-              messagingSenderId: "1092077678198",
-              appId: "1:1092077678198:web:64633c4056e0c8e9757957",
-              measurementId: "G-04XWQRKRQQ"));
-    } else {
-      await Firebase.initializeApp();
-    }
     runApp(const MyApp());
   }
 
+  const _publicLocations = {'/', '/createAccountPage', '/recoverPasswordPage'};
+
   final GoRouter _router = GoRouter(
+    redirect: (BuildContext context, GoRouterState state) async {
+      final isAuthenticated = await CubitFactories.storage.loadSession() != null;
+      final location = state.matchedLocation;
+
+      if (!isAuthenticated && !_publicLocations.contains(location)) return '/';
+      if (isAuthenticated && location == '/') return '/productsPage';
+      return null;
+    },
     routes: <RouteBase>[
       GoRoute(
         path: '/',

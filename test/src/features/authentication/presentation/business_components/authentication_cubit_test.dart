@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_products_demo/src/features/authentication/data/authentication_repository.dart';
@@ -28,7 +27,6 @@ void main() {
   const String email = 'email';
   const String password = 'password';
   const String name = 'name';
-  final File image = File('lib/src/core/assets/images/marketing.jpg');
   blocTest<AuthenticationCubit, AuthenticationState>(
     'Test registerUser method when is success. It emits loading and success states.',
     build: () {
@@ -36,7 +34,6 @@ void main() {
         name: name,
         email: email,
         password: password,
-        image: image,
       )).thenAnswer((_) async => Future.value());
       return AuthenticationCubit(useCase: useCase);
     },
@@ -44,7 +41,6 @@ void main() {
       name: name,
       email: email,
       password: password,
-      image: image,
     ),
     expect: () => [
       AuthenticationState.initial().copyWith(uiState: AuthenticationUIState.loading),
@@ -63,7 +59,6 @@ void main() {
         name: name,
         email: email,
         password: password,
-        image: image,
       )).thenThrow(Exception('Registration failed'));
       return AuthenticationCubit(useCase: useCase);
     },
@@ -71,7 +66,6 @@ void main() {
         name: name,
         email: email,
         password: password,
-        image: image,
     ),
     expect: () => [
       AuthenticationState.initial().copyWith(uiState: AuthenticationUIState.loading),

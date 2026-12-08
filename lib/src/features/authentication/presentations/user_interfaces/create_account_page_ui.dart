@@ -4,8 +4,9 @@ import 'package:flutter_products_demo/src/core/components/products_bar.dart';
 import 'package:flutter_products_demo/src/features/authentication/presentations/components/business_components/authentication_cubit.dart';
 import 'package:flutter_products_demo/src/features/authentication/presentations/components/business_components/authentication_state.dart';
 import 'package:flutter_products_demo/src/features/products/presentations/components/product_snack_bar.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+// TODO: re-enable when the API has an image upload route.
+// import 'package:image_picker/image_picker.dart';
+// import 'dart:io';
 import 'package:flutter_products_demo/src/core/l10n/app_localizations.dart';
 import 'package:flutter_products_demo/src/core/components/product_button.dart';
 import 'package:flutter_products_demo/src/core/components/product_circular_progress_indicator.dart';
@@ -28,18 +29,20 @@ class _CreateAccountPageUIState extends State<CreateAccountPageUI> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  File? _image;
+  // TODO: re-enable when the API has an image upload route.
+  // File? _image;
   bool _isLoading = false;
   String _errorMessage = "";
 
-  Future<void> _pickImage() async {
-    final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
-    if (pickedFile != null) {
-      setState(() {
-        _image = File(pickedFile.path);
-      });
-    }
-  }
+  // TODO: re-enable when the API has an image upload route.
+  // Future<void> _pickImage() async {
+  //   final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
+  //   if (pickedFile != null) {
+  //     setState(() {
+  //       _image = File(pickedFile.path);
+  //     });
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -88,15 +91,16 @@ class _CreateAccountPageUIState extends State<CreateAccountPageUI> {
                   ),
                 ),
                 const SizedBox(height: ApplicationStylesConstants.spacing8Sp),
-                GestureDetector(
-                  onTap: _pickImage,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundImage: _image != null ? FileImage(_image!) : null,
-                    child: _image == null ? const Icon(Icons.camera_alt, size: 30, color: Colors.white) : null,
-                  ),
-                ),
-                const SizedBox(height: ApplicationStylesConstants.spacing8Sp),
+                // TODO: re-enable when the API has an image upload route.
+                // GestureDetector(
+                //   onTap: _pickImage,
+                //   child: CircleAvatar(
+                //     radius: 50,
+                //     backgroundImage: _image != null ? FileImage(_image!) : null,
+                //     child: _image == null ? const Icon(Icons.camera_alt, size: 30, color: Colors.white) : null,
+                //   ),
+                // ),
+                // const SizedBox(height: ApplicationStylesConstants.spacing8Sp),
                 Flexible(
                   flex: 2,
                   child: Padding(
@@ -200,7 +204,7 @@ class _CreateAccountPageUIState extends State<CreateAccountPageUI> {
                               name: _nameController.text,
                               email: _emailController.text,
                               password: _passwordController.text,
-                              image: _image,
+                              // image: _image,
                             ),
                           ),
                   ),
