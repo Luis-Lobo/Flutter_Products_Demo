@@ -1,15 +1,16 @@
-import 'dart:io';
+// import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_products_demo/src/features/authentication/domain/model/user_model.dart';
 
 abstract class AuthenticationUseCase {
-
   Future<void> registerUser({
-    required String name, 
-    required String email, 
-    required String password, 
-    required File? image});
+    required String name,
+    required String email,
+    required String password,
+    // TODO: re-enable when the API has an image upload route.
+    // required File? image,
+  });
 
   Future<UserModel?> getUser();
 

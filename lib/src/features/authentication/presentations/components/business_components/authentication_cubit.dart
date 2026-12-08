@@ -1,4 +1,4 @@
-import 'dart:io';
+// import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +13,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   })  : _useCase = useCase,
         super(AuthenticationState.initial());
 
-  void registerUser({required String name, required String email, required String password, required File? image}) async {
+  // TODO: re-enable when the API has an image upload route.
+  void registerUser({required String name, required String email, required String password /*, required File? image */}) async {
     emit(state.copyWith(uiState: AuthenticationUIState.loading));
 
     try {
@@ -21,7 +22,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         name: name,
         email: email,
         password: password,
-        image: image,
+        // image: image,
       );
 
       emit(state.copyWith(
