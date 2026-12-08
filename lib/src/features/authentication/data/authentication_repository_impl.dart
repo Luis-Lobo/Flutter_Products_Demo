@@ -1,69 +1,71 @@
-import 'dart:io';
+// import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_products_demo/src/core/services/application_http_client.dart';
+import 'package:flutter_products_demo/src/core/services/requests/auth/sign_in_request.dart';
+import 'package:flutter_products_demo/src/core/services/requests/auth/sign_up_request.dart';
+import 'package:flutter_products_demo/src/core/services/requests/users/user_request.dart';
+import 'package:flutter_products_demo/src/core/storage/application_storage.dart';
+import 'package:flutter_products_demo/src/core/storage/auth_session.dart';
 import 'package:flutter_products_demo/src/features/authentication/data/authentication_repository.dart';
 import 'package:flutter_products_demo/src/features/authentication/domain/model/user_model.dart';
 import 'package:go_router/go_router.dart';
 
 class AuthenticationRepositoryImpl implements AuthenticationRepository {
-  final FirebaseAuth auth = FirebaseAuth.instance;
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final storage = FirebaseStorage.instance;
+  final ApplicationHttpClient _httpClient;
+  final ApplicationStorage _storage;
 
-  AuthenticationRepositoryImpl();
+  const AuthenticationRepositoryImpl({
+    required ApplicationHttpClient httpClient,
+    required ApplicationStorage storage,
+  })  : _httpClient = httpClient,
+        _storage = storage;
 
   @override
-  Future<void> registerUser({required String name, required String email, required String password, required File? image}) async {
-    UserCredential userCredential = await auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
+  Future<void> registerUser({
+    required String name,
+    required String email,
+    required String password,
+    // TODO: re-enable when the API has an image upload route.
+    // required File? image,
+  }) async {
+    await _httpClient.post(
+      request: SignUpRequest(name: name, email: email, password: password),
     );
-
-    String uid = userCredential.user!.uid;
-
-    if (image != null) {
-      String imageName = DateTime.now().millisecondsSinceEpoch.toString();
-      Reference file = storage.ref().child(uid).child(imageName);
-
-      UploadTask uploadTask = file.putFile(image);
-      TaskSnapshot taskSnapshot = await uploadTask;
-
-      String photoUrl = await taskSnapshot.ref.getDownloadURL();
-
-      await firestore.collection('users').doc(uid).set({'name': name, 'email': email, 'photoUrl': photoUrl});
-    } else {
-      await firestore.collection('users').doc(uid).set({
-        'name': name,
-        'email': email,
-      });
-    }
+    // The image used to go to Firebase Storage; send it to the API's upload
+    // route here once it exists.
+    // if (image != null) { ... }
+    await login(email: email, password: password);
   }
 
   @override
   Future<UserModel?> getUser() async {
-    final uid = auth.currentUser!.uid;
+    final session = await _storage.loadSession();
+    final userId = session?.userId;
+    if (userId == null) return null;
 
-    DocumentSnapshot<Map<String, dynamic>> snapshot = await firestore.collection('users').doc(uid).get();
+    final response = await _httpClient.get(request: UserRequest(id: userId));
 
-    return UserModel.fromJson(snapshot.data()!);
+    return UserModel.fromJson(Map<String, dynamic>.from(response)).copyWith(role: session!.role);
   }
 
   @override
   Future<void> login({required String email, required String password}) async {
-    await auth.signInWithEmailAndPassword(email: email, password: password);
+    final response = await _httpClient.post(
+      request: SignInRequest(email: email, password: password),
+    );
+    await _storage.saveSession(AuthSession.fromApi(Map<String, dynamic>.from(response)));
   }
 
+  /// The API has no sign-out route: the session ends by dropping its tokens.
   @override
   Future<void> logout(BuildContext context) async {
-    await FirebaseAuth.instance.signOut();
-    context.go('/');
+    await _storage.deleteAll();
+    if (context.mounted) context.go('/');
   }
 
   @override
   Future<void> recoverPassword({required String email}) async {
-    await auth.sendPasswordResetEmail(email: email);
+    throw UnsupportedError('Password recovery is not available in the API yet.');
   }
 }

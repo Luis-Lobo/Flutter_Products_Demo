@@ -12,4 +12,8 @@ abstract class ApplicationHttpClient {
   Future<dynamic> put({
     required ApplicationRequest request,
   });
+
+  Future<dynamic> delete({
+    required ApplicationRequest request,
+  });
 }

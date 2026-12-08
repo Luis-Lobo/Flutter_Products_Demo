@@ -1,4 +1,4 @@
-import 'dart:io';
+// import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_products_demo/src/features/authentication/data/authentication_repository.dart';
@@ -13,22 +13,26 @@ class AuthenticationUseCaseImpl implements AuthenticationUseCase {
   }) : _repository = repository;
 
   @override
-  Future<void> registerUser({required String name, 
-    required String email, 
-    required String password, 
-    required File? image})  => _repository.registerUser(
-      name: name,
-      email: email,
-      password: password,
-      image: image,
-    );
-  
+  Future<void> registerUser({
+    required String name,
+    required String email,
+    required String password,
+    // TODO: re-enable when the API has an image upload route.
+    // required File? image,
+  }) =>
+      _repository.registerUser(
+        name: name,
+        email: email,
+        password: password,
+        // image: image,
+      );
+
   @override
   Future<UserModel?> getUser() => _repository.getUser();
 
   @override
-  Future<void> login({required String email, required String password}) => 
-    _repository.login(email: email, password: password);
+  Future<void> login({required String email, required String password}) =>
+      _repository.login(email: email, password: password);
 
   @override
   Future<void> logout(BuildContext context) => _repository.logout(context);
