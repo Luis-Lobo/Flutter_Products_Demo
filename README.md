@@ -8,7 +8,7 @@ Welcome to the Fake Shopping App! This application is designed to make it easy t
 
 ## Features
 
-- **Authentication**: Login with email and password, new user registration and logout against the Flutter API Products Demo backend (JWT access token + refresh token, renewed automatically when the access token expires). Signed-out users are redirected to the login page.
+- **Authentication**: Provides authentication through the project's own REST API, including login with email and password, logout, new user registration and automatic session renewal with refresh tokens.
 
 - **Product Listing**: Display a responsive, paginated product catalog, fetched from the Flutter API Products Demo backend.
 
@@ -26,7 +26,8 @@ Welcome to the Fake Shopping App! This application is designed to make it easy t
 
 ## Technical informations
 
-Fetch Datas from the Flutter API Products Demo backend (Node.js/Express),
+Fetch Datas from free Api: https://fakestoreapi.com,
+REST API with JWT authentication,
 Internationalizing,
 Custom Wigets,
 Layout,
@@ -53,6 +54,8 @@ API routes used by the app:
 | `POST /auth/signup` | Create account (then signs in) |
 | `POST /auth/refresh` | Renew the session when the access token expires |
 | `GET /user/:id` | Signed-in user's profile (drawer) |
+| `GET/POST /products`, `GET/PUT/DELETE /products/:id` | Products (create/update: admin or manager; delete: admin) |
+| `GET/POST /users`, `PUT/DELETE /user/:id` | User management (`UsersRepository`; admin) |
 
 Password recovery is not available in the API yet: the page shows an error.
 
