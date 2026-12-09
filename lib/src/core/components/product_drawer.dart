@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_products_demo/src/core/components/language_button.dart';
 import 'package:flutter_products_demo/src/core/components/language_picker.dart';
 import 'package:flutter_products_demo/src/core/l10n/app_localizations.dart';
 import 'package:flutter_products_demo/src/core/theme/application_colors.dart';
 import 'package:flutter_products_demo/src/features/authentication/domain/model/user_model.dart';
 
 class ProductDrawer extends StatelessWidget {
-  final UserModel userModel;
+  final UserModel? userModel;
   final GestureTapCallback? onLogoutTap;
 
   const ProductDrawer({
@@ -41,9 +40,8 @@ class ProductDrawer extends StatelessWidget {
                       ),
                     ),
                     child: CircleAvatar(
-                      backgroundImage: userModel.photoUrl != null &&
-                              userModel.photoUrl!.isNotEmpty
-                          ? NetworkImage(userModel.photoUrl!)
+                      backgroundImage: userModel?.photoUrl?.isNotEmpty == true
+                          ? NetworkImage(userModel!.photoUrl!)
                           : null,
                       backgroundColor: ApplicationColors.darkBlue,
                       radius: 48,
@@ -53,14 +51,14 @@ class ProductDrawer extends StatelessWidget {
                 ),
                 ListTile(
                   title: Text(
-                    "${l10n.name} ${userModel.name}",
+                    "${l10n.name} ${userModel?.name ?? '-'}",
                     style: textTheme.titleMedium
                         ?.copyWith(color: ApplicationColors.white),
                   ),
                 ),
                 ListTile(
                   title: Text(
-                    "${l10n.email} ${userModel.email}",
+                    "${l10n.email} ${userModel?.email ?? '-'}",
                     style: textTheme.titleMedium
                         ?.copyWith(color: ApplicationColors.white),
                   ),

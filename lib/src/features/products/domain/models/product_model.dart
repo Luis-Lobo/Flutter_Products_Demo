@@ -11,7 +11,7 @@ class ProductModel extends Equatable {
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', defaultValue: '')
   final String description;
 
   @JsonKey(name: 'price')
@@ -20,10 +20,10 @@ class ProductModel extends Equatable {
   @JsonKey(name: 'quantity')
   final int quantity;
 
-  @JsonKey(name: 'category')
+  @JsonKey(name: 'category', defaultValue: '')
   final String category;
 
-  @JsonKey(name: 'image')
+  @JsonKey(name: 'image', defaultValue: '')
   final String image;
 
   @JsonKey(name: 'rating')

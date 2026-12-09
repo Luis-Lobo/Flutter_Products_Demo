@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_products_demo/src/core/theme/application_colors.dart';
 import 'package:flutter_products_demo/src/core/theme/application_styles_constants.dart';
@@ -16,11 +18,39 @@ class ProductCardHome extends StatelessWidget {
     required this.addToPurchaseList,
   });
 
+Widget buildProductImage(String imageStr) {
+    if (imageStr.isEmpty) {
+      return const Icon(Icons.image_not_supported, size: 48);
+    }
+
+    if (imageStr.startsWith('http')) {
+      return Image.network(
+        imageStr,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 48),
+      );
+    }
+
+    try {
+      final cleanBase64 = (imageStr.contains(',')
+              ? imageStr.split(',').last
+              : imageStr)
+          .replaceAll(RegExp(r'\s+'), '');
+
+      return Image.memory(
+        base64Decode(cleanBase64),
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 48),
+      );
+    } catch (_) {
+      return const Icon(Icons.broken_image, size: 48);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final height = MediaQuery.of(context).size.height;
     return InkWell(
       onTap: onTap,
       child: Card(
@@ -31,22 +61,25 @@ class ProductCardHome extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: height * 0.4,
-              child: Image.network(
-                productModel.image,
-                fit: BoxFit.fill,
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(ApplicationStylesConstants.spacing8Sp),
+                  topRight: Radius.circular(ApplicationStylesConstants.spacing8Sp),
+                ),
+                child: buildProductImage(productModel.image,),
               ),
             ),
             Padding(
                 padding: const EdgeInsets.all(ApplicationStylesConstants.spacing4Sp),
                 child: Text(
                   productModel.name,
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.start,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
                     color: ApplicationColors.black,
                   ),
                 )),
@@ -63,10 +96,11 @@ class ProductCardHome extends StatelessWidget {
                             fontWeight: FontWeight.w400,
                             color: ApplicationColors.black,
                           ),
-                        ),
+                        ),  
                         const WidgetSpan(child: SizedBox(width: ApplicationStylesConstants.spacing4Sp)),
                         TextSpan(
-                          text: productModel.price.toString(),
+                          //text: productModel.price.toStringAsFixed(2),
+                          text: productModel.price,
                           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 24, color: ApplicationColors.red),
                         ),
                       ],
@@ -76,8 +110,8 @@ class ProductCardHome extends StatelessWidget {
                 GestureDetector(
                   onTap: addToPurchaseList,
                   child: Container(
-                    width: 60,
-                    height: 30,
+                    width: 36,
+                    height: 28,
                     decoration: BoxDecoration(
                       borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                       border: Border.all(

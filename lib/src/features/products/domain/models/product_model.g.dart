@@ -9,11 +9,11 @@ part of 'product_model.dart';
 ProductModel _$ProductModelFromJson(Map<String, dynamic> json) => ProductModel(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
-      description: json['description'] as String,
+      description: json['description'] as String? ?? '',
       price: json['price'] as String,
       quantity: (json['quantity'] as num).toInt(),
-      category: json['category'] as String,
-      image: json['image'] as String,
+      category: json['category'] as String? ?? '',
+      image: json['image'] as String? ?? '',
       rating: json['rating'] as String,
     );
 
