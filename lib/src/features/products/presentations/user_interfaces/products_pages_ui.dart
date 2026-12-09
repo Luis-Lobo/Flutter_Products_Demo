@@ -55,7 +55,7 @@ class ProductsPagesUI extends HookWidget {
           ),
           drawer: BlocBuilder<AuthenticationCubit, AuthenticationState>(builder: (context, state) {
             return ProductDrawer(
-              userModel: state.userModel!,
+              userModel: state.userModel,
               onLogoutTap: () => authCubit.logout(context),
             );
           }),

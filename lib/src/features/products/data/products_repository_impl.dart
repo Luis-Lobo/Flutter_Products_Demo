@@ -13,11 +13,7 @@ class ProductsRepositoryImpl implements ProductsRepository {
 
   @override
   Future<List<ProductModel>> getProducts() async {
-    final request = ProductsRequest();
-
-    final response = await _httpClient.get(
-      request: request,
-    );
+    final response = await _httpClient.get(request: ProductsRequest());
     return List<ProductModel>.from(
       response.map(
         (data) => ProductModel.fromJson(data),
@@ -27,12 +23,24 @@ class ProductsRepositoryImpl implements ProductsRepository {
 
   @override
   Future<ProductModel> getProduct({required int id}) async {
-    final request = ProductRequest(id: id);
-
-    final response = await _httpClient.get(
-      request: request,
-    );
-
+    final response = await _httpClient.get(request: ProductRequest(id: id));
     return ProductModel.fromJson(response);
+  }
+
+  @override
+  Future<ProductModel> createProduct({required Map<String, dynamic> data}) async {
+    final response = await _httpClient.post(request: CreateProductRequest(data: data));
+    return ProductModel.fromJson(response);
+  }
+
+  @override
+  Future<ProductModel> updateProduct({required int id, required Map<String, dynamic> data}) async {
+    final response = await _httpClient.put(request: UpdateProductRequest(id: id, data: data));
+    return ProductModel.fromJson(response);
+  }
+
+  @override
+  Future<void> deleteProduct({required int id}) async {
+    await _httpClient.delete(request: DeleteProductRequest(id: id));
   }
 }
